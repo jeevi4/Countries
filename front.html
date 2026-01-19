@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country Explorer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #1e293b;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+            padding: 5rem 0 3rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 255, 255, 0.03) 10px,
+                rgba(255, 255, 255, 0.03) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+        
+        .search-container {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-container h3 {
+            color: #1e293b;
+            margin-bottom: 2rem;
+            font-weight: 700;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .search-container h3 i {
+            color: #6366f1;
+            font-size: 1.5rem;
+        }
+        
+        .filter-input {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            color: #1e293b;
+            padding: 0.875rem 1.25rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            background: white;
+            border-color: #6366f1;
+            color: #1e293b;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        .filter-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .filter-label {
+            color: #475569;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label i {
+            color: #6366f1;
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 0.875rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+            color: white;
+        }
+
+        .btn-gradient:active {
+            transform: translateY(0);
+        }
+
+        .stats-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 1rem 1.75rem;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+            padding: 0 1rem;
+        }
+        
+        .country-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .country-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #6366f1;
+        }
+        
+        .flag-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+
+        .country-flag {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .country-card:hover .country-flag {
+            transform: scale(1.05);
+        }
+        
+        .country-info {
+            padding: 1.75rem;
+        }
+        
+        .country-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .country-official {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 1.25rem;
+            font-weight: 500;
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin: 0.75rem 0;
+            color: #475569;
+            font-size: 0.95rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .info-row:hover {
+            background: #f8fafc;
+        }
+
+        .info-row i {
+            width: 28px;
+            color: #6366f1;
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+        }
+        
+        .info-row strong {
+            color: #1e293b;
+            margin-right: 0.5rem;
+            min-width: 85px;
+        }
+
+        .info-value {
+            color: #475569;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            margin: 2rem;
+        }
+
+        .no-results i {
+            font-size: 4rem;
+            color: #3b82f6;
+            margin-bottom: 1rem;
+        }
+
+        .no-results h3 {
+            color: #e2e8f0;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-results p {
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .country-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1><i class="fas fa-globe-americas"></i> Country Explorer</h1>
+            <p>Discover and explore countries from around the world</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-container">
+            <h3><i class="fas fa-search"></i> Search & Filter Countries</h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="filter-label"><i class="fas fa-flag"></i> Country Name</label>
+                    <input type="text" id="searchName" class="form-control filter-input" placeholder="Type country name...">
+                </div>
+                <div class="col-md-6">
+                    <label class="filter-label"><i class="fas fa-code"></i> Country Code</label>
+                    <input type="text" id="searchCode" class="form-control filter-input" placeholder="e.g., US, IND, JP">
+                </div>
+                <div class="col-md-6">
+                    <label class="filter-label"><i class="fas fa-map"></i> Continent</label>
+                    <select id="searchContinent" class="form-select filter-input">
+                        <option value="">All Continents</option>
+                        <option value="Africa">Africa</option>
+                        <option value="Americas">Americas</option>
+                        <option value="Asia">Asia</option>
+                        <option value="Europe">Europe</option>
+                        <option value="Oceania">Oceania</option>
+                        <option value="Antarctic">Antarctic</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="filter-label"><i class="fas fa-city"></i> Capital City</label>
+                    <input type="text" id="searchCapital" class="form-control filter-input" placeholder="Type capital name...">
+                </div>
+            </div>
+            <div class="mt-4">
+                <button id="clearBtn" class="btn btn-gradient">
+                    <i class="fas fa-redo"></i> Clear All Filters
+                </button>
+                <div class="stats-badge" id="stats">
+                    <i class="fas fa-chart-bar"></i> Loading countries...
+                </div>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading-spinner">
+            <div class="spinner"></div>
+            <h4>Loading countries...</h4>
+            <p class="text-muted">Trying multiple API endpoints...</p>
+        </div>
+        
+        <div id="countryGrid" class="country-grid"></div>
+        
+        <div id="noResults" class="no-results" style="display: none;">
+            <i class="fas fa-search-minus"></i>
+            <h3>No countries found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    </div>
+
+    <script>
+        let allCountries = [];
+        let filteredCountries = [];
+
+        async function fetchCountries() {
+            // Try the most reliable endpoint that works
+            const endpoint = 'https://restcountries.com/v3.1/independent?status=true';
+            
+            try {
+                console.log('Fetching from:', endpoint);
+                
+                const response = await fetch(endpoint, {
+                    method: 'GET'
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Countries loaded:', data.length);
+                console.log('Sample country data:', data[0]);
+                
+                allCountries = data.map(country => {
+                    const pop = country.population || 0;
+                    const areaVal = country.area || 0;
+                    
+                    return {
+                        name: {
+                            common: country.name?.common || 'Unknown',
+                            official: country.name?.official || country.name?.common || 'Unknown'
+                        },
+                        cca2: country.cca2 || 'XX',
+                        cca3: country.cca3 || 'XXX',
+                        capital: country.capital || ['Not available'],
+                        region: country.region || 'Unknown',
+                        subregion: country.subregion || 'Not specified',
+                        population: pop,
+                        area: areaVal,
+                        flags: {
+                            svg: country.flags?.svg || `https://flagcdn.com/${(country.cca2 || 'xx').toLowerCase()}.svg`,
+                            png: country.flags?.png || `https://flagcdn.com/w320/${(country.cca2 || 'xx').toLowerCase()}.png`
+                        }
+                    };
+                });
+                
+                console.log('Processed countries:', allCountries.length);
+                console.log('Sample processed country:', allCountries[0]);
+                
+                allCountries.sort((a, b) => a.name.common.localeCompare(b.name.common));
+                filteredCountries = allCountries;
+                displayCountries(allCountries);
+                updateStats();
+                document.getElementById('loading').style.display = 'none';
+                
+            } catch (error) {
+                console.error('Primary endpoint failed:', error);
+                
+                // Fallback to all countries endpoint
+                try {
+                    console.log('Trying fallback: all countries');
+                    const fallbackResponse = await fetch('https://restcountries.com/v3.1/all');
+                    
+                    if (fallbackResponse.ok) {
+                        const fallbackData = await fallbackResponse.json();
+                        console.log('Fallback data loaded:', fallbackData.length);
+                        
+                        allCountries = fallbackData.map(country => ({
+                            name: {
+                                common: country.name?.common || 'Unknown',
+                                official: country.name?.official || country.name?.common || 'Unknown'
+                            },
+                            cca2: country.cca2 || 'XX',
+                            cca3: country.cca3 || 'XXX',
+                            capital: country.capital || ['Not available'],
+                            region: country.region || 'Unknown',
+                            subregion: country.subregion || 'Not specified',
+                            population: country.population || 0,
+                            area: country.area || 0,
+                            flags: {
+                                svg: country.flags?.svg || `https://flagcdn.com/${(country.cca2 || 'xx').toLowerCase()}.svg`,
+                                png: country.flags?.png || `https://flagcdn.com/w320/${(country.cca2 || 'xx').toLowerCase()}.png`
+                            }
+                        }));
+                        
+                        allCountries.sort((a, b) => a.name.common.localeCompare(b.name.common));
+                        filteredCountries = allCountries;
+                        displayCountries(allCountries);
+                        updateStats();
+                        document.getElementById('loading').style.display = 'none';
+                        return;
+                    }
+                } catch (fallbackError) {
+                    console.error('Fallback also failed:', fallbackError);
+                }
+                
+                // Show error if everything fails
+                document.getElementById('loading').innerHTML = `
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ef4444; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #ef4444;">Unable to Load Countries</h4>
+                    <p class="text-muted">The REST Countries API is currently unavailable</p>
+                    <p class="text-muted" style="font-size: 0.9rem;">Error: ${error.message}</p>
+                    <button class="btn btn-gradient mt-3" onclick="location.reload()">
+                        <i class="fas fa-sync"></i> Try Again
+                    </button>
+                    <p class="text-muted mt-3" style="font-size: 0.85rem;">Check browser console (F12) for details</p>
+                `;
+            }
+        }
+
+        function displayCountries(countries) {
+            const grid = document.getElementById('countryGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (countries.length === 0) {
+                grid.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+            
+            grid.innerHTML = countries.map(country => `
+                <div class="country-card">
+                    <div class="flag-container">
+                        <img src="${country.flags.svg || country.flags.png || 'https://via.placeholder.com/320x220?text=No+Flag'}" 
+                             alt="${country.name.common} flag" 
+                             class="country-flag"
+                             onerror="this.src='https://via.placeholder.com/320x220?text=No+Flag'">
+                    </div>
+                    <div class="country-info">
+                        <div class="country-name">${country.name.common}</div>
+                        <div class="info-row">
+                            <i class="fas fa-globe"></i>
+                            <strong>Official:</strong> ${country.name.official}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-code"></i>
+                            <strong>Code:</strong> ${country.cca2} / ${country.cca3}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-city"></i>
+                            <strong>Capital:</strong> ${Array.isArray(country.capital) ? country.capital.join(', ') : country.capital}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <strong>Region:</strong> ${country.region}${country.subregion ? ' - ' + country.subregion : ''}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-users"></i>
+                            <strong>Population:</strong> ${country.population.toLocaleString()}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-ruler-combined"></i>
+                            <strong>Area:</strong> ${country.area ? country.area.toLocaleString() + ' km²' : 'N/A'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCountries() {
+            const nameSearch = document.getElementById('searchName').value.toLowerCase();
+            const codeSearch = document.getElementById('searchCode').value.toUpperCase();
+            const continentSearch = document.getElementById('searchContinent').value;
+            const capitalSearch = document.getElementById('searchCapital').value.toLowerCase();
+
+            filteredCountries = allCountries.filter(country => {
+                const matchName = !nameSearch || 
+                    country.name.common.toLowerCase().includes(nameSearch) ||
+                    country.name.official.toLowerCase().includes(nameSearch);
+                
+                const matchCode = !codeSearch || 
+                    country.cca2.includes(codeSearch) || 
+                    country.cca3.includes(codeSearch);
+                
+                const matchContinent = !continentSearch || 
+                    country.region === continentSearch;
+                
+                const matchCapital = !capitalSearch || 
+                    (Array.isArray(country.capital) && country.capital.some(cap => 
+                        cap.toLowerCase().includes(capitalSearch)));
+
+                return matchName && matchCode && matchContinent && matchCapital;
+            });
+
+            displayCountries(filteredCountries);
+            updateStats();
+        }
+
+        function updateStats() {
+            const stats = document.getElementById('stats');
+            stats.innerHTML = `<i class="fas fa-chart-bar"></i> Showing ${filteredCountries.length} of ${allCountries.length} countries`;
+        }
+
+        function clearFilters() {
+            document.getElementById('searchName').value = '';
+            document.getElementById('searchCode').value = '';
+            document.getElementById('searchContinent').value = '';
+            document.getElementById('searchCapital').value = '';
+            filterCountries();
+        }
+
+        document.getElementById('searchName').addEventListener('input', filterCountries);
+        document.getElementById('searchCode').addEventListener('input', filterCountries);
+        document.getElementById('searchContinent').addEventListener('change', filterCountries);
+        document.getElementById('searchCapital').addEventListener('input', filterCountries);
+        document.getElementById('clearBtn').addEventListener('click', clearFilters);
+
+        // Start loading countries
+        fetchCountries();
+    </script>
+</body>
+</html>
